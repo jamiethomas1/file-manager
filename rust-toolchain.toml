@@ -1,0 +1,5 @@
+# GPUI has no MSRV and tracks the latest stable; keep this in step with it.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

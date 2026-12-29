@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+
+jobs:
+  window:
+    name: Window opens (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        # mesa-vulkan-drivers provides a software GPU; the last line is for the window check.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libfontconfig-dev libwayland-dev libx11-xcb-dev \
+            libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            mesa-vulkan-drivers libegl1 fonts-dejavu-core \
+            xvfb xauth xdotool imagemagick
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --check
+
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --locked
+
+      - name: Check window (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1280x800x24" .github/scripts/check-window.sh target/debug/file-manager window.png
+
+      - name: Check window (macOS)
+        if: runner.os == 'macOS'
+        run: .github/scripts/check-window.sh target/debug/file-manager window.png
+
+      - name: Check window (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .github/scripts/check-window.ps1 target/debug/file-manager.exe window.png
+
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: window-${{ matrix.os }}
+          path: window.png
+          if-no-files-found: warn
