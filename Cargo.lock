@@ -1328,6 +1328,9 @@ version = "0.1.0"
 dependencies = [
  "gpui",
  "gpui_platform",
+ "gpui_refineable",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -1,24 +1,29 @@
 // Don't open a console window alongside the app in Windows release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod theme;
+
 use gpui::{
     App, Bounds, Context, QuitMode, TitlebarOptions, Window, WindowBounds, WindowOptions, div,
-    prelude::*, px, rgb, size,
+    prelude::*, px, size,
 };
+
+use theme::ActiveTheme;
 
 const APP_NAME: &str = "File Manager";
 
 struct FileManager;
 
 impl Render for FileManager {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let colors = &cx.theme().colors;
         div()
             .size_full()
             .flex()
             .items_center()
             .justify_center()
-            .bg(rgb(0x1e1e2e))
-            .text_color(rgb(0xcdd6f4))
+            .bg(colors.background)
+            .text_color(colors.text)
             .text_xl()
             .child(APP_NAME)
     }
@@ -29,6 +34,8 @@ fn main() {
         // There is no menu to reopen a window from yet, so quit with the last one on macOS too.
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
+            theme::init(cx);
+
             let bounds = Bounds::centered(None, size(px(1000.), px(700.)), cx);
             let window = cx.open_window(
                 WindowOptions {
@@ -40,7 +47,10 @@ fn main() {
                     app_id: Some("file-manager".into()),
                     ..Default::default()
                 },
-                |_, cx| cx.new(|_| FileManager),
+                |window, cx| {
+                    theme::follow_system_appearance(window);
+                    cx.new(|_| FileManager)
+                },
             );
 
             // Without a window the process would linger invisibly, so fail loudly instead.

@@ -7,3 +7,9 @@ publish = false
 [dependencies]
 gpui = "0.3.0"
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
+# The version GPUI itself uses; its derive macro needs the crate to be called `refineable`.
+refineable = { package = "gpui_refineable", version = "0.3.0" }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
