@@ -16,7 +16,7 @@ Transferred on 2027-01-01 from the Claude Doc "File manager feature requirements
 
 **Current ticket: 03, Filesystem core**, on branch `FM-3/core`. No filesystem code exists yet. The app is an empty themed window.
 
-**Next step:** add `cargo test` to CI on all three systems.
+**Next step:** confirm the new `cargo test` CI step passes on all three systems, then start the filesystem core.
 
 ## Rules that shape the order
 
@@ -32,7 +32,7 @@ Transferred on 2027-01-01 from the Claude Doc "File manager feature requirements
   - Colours are in `src/theme.rs`. Jamie has a mockup, kept outside the repo: ask for it before building UI.
   - Spacing and type were deliberately deferred, and the ticket closed without them (2027-01-01). They still need defining.
 - [~] **03 Filesystem core, separate from the UI.** Done when: listing, metadata and Unicode or long paths pass tests on all three systems.
-  - CI runs clippy and a build but not `cargo test`. It needs a test step on all three systems before this can be done.
+  - `cargo test` was added to the CI job for all three systems (2027-01-01). It hasn't run in CI yet.
 - [ ] **04 Command registry.** Done when: each action has an ID, arguments and availability rules, and can be run by ID.
 - [ ] **05 Keymap system.** Done when: shortcuts bind to commands, per-platform defaults load, and a user file overrides them.
 

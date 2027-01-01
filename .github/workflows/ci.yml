@@ -48,6 +48,7 @@ jobs:
 
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo build --locked
+      - run: cargo test --locked
 
       - name: Check window (Linux)
         if: runner.os == 'Linux'
